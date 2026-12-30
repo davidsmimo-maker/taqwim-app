@@ -3,10 +3,20 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
-        <div class="mb-3">
+        <div class="mb-3 d-flex justify-content-between align-items-center">
             <a href="{{ url_for('index', class_id=student.class_id) }}" class="btn btn-outline-secondary btn-sm">
                 <i class="fa-solid fa-arrow-right me-1"></i> العودة لقائمة الفوج
             </a>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editStudentModal">
+                    <i class="fa-solid fa-pen me-1"></i> تعديل الاسم/اللقب
+                </button>
+                <form action="{{ url_for('delete_student', student_id=student.id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا التلميذ؟');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="fa-solid fa-trash me-1"></i> حذف التلميذ
+                    </button>
+                </form>
+            </div>
         </div>
 
         <div class="card p-4">
@@ -28,7 +38,9 @@
                     <div class="card border p-3 h-100 bg-white">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-comments me-2 text-primary"></i> المشاركة</h5>
-                            <span class="badge bg-primary fs-5" id="val-participation">{{ "%.1f"|format(student.participation) }}</span><small class="text-muted">/5</small>
+                            <div>
+                                <span class="badge bg-primary fs-5" id="val-participation">{{ "%.1f"|format(student.participation) }}</span><small class="text-muted">/5</small>
+                            </div>
                         </div>
                         <div class="d-flex justify-content-center gap-2 mt-3">
                             <button class="btn btn-outline-danger btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'participation', -0.5)">
@@ -48,7 +60,9 @@
                     <div class="card border p-3 h-100 bg-white">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-face-smile me-2 text-primary"></i> السلوك</h5>
-                            <span class="badge bg-primary fs-5" id="val-behavior">{{ "%.1f"|format(student.behavior) }}</span><small class="text-muted">/5</small>
+                            <div>
+                                <span class="badge bg-primary fs-5" id="val-behavior">{{ "%.1f"|format(student.behavior) }}</span><small class="text-muted">/5</small>
+                            </div>
                         </div>
                         <div class="d-flex justify-content-center gap-2 mt-3">
                             <button class="btn btn-outline-danger btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'behavior', -0.5)">
@@ -68,7 +82,9 @@
                     <div class="card border p-3 h-100 bg-white">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-book me-2 text-primary"></i> الكراس</h5>
-                            <span class="badge bg-primary fs-5" id="val-notebook">{{ "%.1f"|format(student.notebook) }}</span><small class="text-muted">/5</small>
+                            <div>
+                                <span class="badge bg-primary fs-5" id="val-notebook">{{ "%.1f"|format(student.notebook) }}</span><small class="text-muted">/5</small>
+                            </div>
                         </div>
                         <div class="d-flex justify-content-center gap-2 mt-3">
                             <button class="btn btn-outline-danger btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'notebook', -0.5)">
@@ -88,7 +104,9 @@
                     <div class="card border p-3 h-100 bg-white">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-house-laptop me-2 text-primary"></i> الواجبات</h5>
-                            <span class="badge bg-primary fs-5" id="val-homework">{{ "%.1f"|format(student.homework) }}</span><small class="text-muted">/5</small>
+                            <div>
+                                <span class="badge bg-primary fs-5" id="val-homework">{{ "%.1f"|format(student.homework) }}</span><small class="text-muted">/5</small>
+                            </div>
                         </div>
                         <div class="d-flex justify-content-center gap-2 mt-3">
                             <button class="btn btn-outline-danger btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'homework', -0.5)">
@@ -96,7 +114,7 @@
                             </button>
                             <button class="btn btn-outline-danger btn-sm" onclick="updatePoint({{ student.id }}, 'homework', -1)">-1</button>
                             <button class="btn btn-outline-success btn-sm" onclick="updatePoint({{ student.id }}, 'homework', 1)">+1</button>
-                            <button class="btn btn-outline-success btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'homework', 0.5)">
+                            <button class="btn btn-outline-success btn-action rounded-circle" onclick="updatePoint({{ student.id}}, 'homework', 0.5)">
                                 <i class="fa-solid fa-plus"></i>
                             </button>
                         </div>
@@ -104,6 +122,34 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal fade" id="editStudentModal" tabindex="-1" aria-labelledby="editStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('edit_student', student_id=student.id) }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editStudentModalLabel"><i class="fa-solid fa-pen me-1"></i> تعديل بيانات التلميذ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nom" class="form-label">اللقب:</label>
+                        <input type="text" class="form-control" id="nom" name="nom" value="{{ student.nom }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="prenom" class="form-label">الاسم:</label>
+                        <input type="text" class="form-control" id="prenom" name="prenom" value="{{ student.prenom }}" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
