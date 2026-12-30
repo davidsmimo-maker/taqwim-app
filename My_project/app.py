@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import re
 from flask import Flask, render_template, request, redirect, url_for, flash
 import openpyxl
 
@@ -38,6 +39,29 @@ def init_db():
     conn.close()
 
 init_db()
+
+def clean_class_title(raw_title, sheet_name):
+    if not raw_title:
+        return f"الفوج {sheet_name}"
+    
+    fوج_match = re.search(r'الفوج التربوي\s*[:\-]\s*([^مادة]+)', raw_title)
+    mada_match = re.search(r'مادة\s*[:\-]\s*(.*)', raw_title)
+    
+    fوج = fوج_match.group(1).strip() if fوج_match else ""
+    mada = mada_match.group(1).strip() if mada_match else ""
+    
+    # Clean extra whitespace
+    fوج = re.sub(r'\s+', ' ', فوج)
+    mada = re.sub(r'\s+', ' ', mada)
+    
+    if فوج and mada:
+        return f"{fوج} ({mada})"
+    elif فوج:
+        return فوج
+    elif mada:
+        return f"مادة {mada}"
+        
+    return f"الفوج {sheet_name}"
 
 @app.route('/')
 def index():
@@ -102,12 +126,14 @@ def upload():
                         
                     sheet = wb[sheet_name]
                     
-                    class_title = f"الفوج {sheet_name}"
+                    raw_title = ""
                     for r in range(1, 7):
                         val = sheet.cell(row=r, column=1).value
                         if val and ('الفوج التربوي' in str(val) or 'مادة' in str(val)):
-                            class_title = str(val).strip()
+                            raw_title = str(val).strip()
                             break
+                    
+                    class_title = clean_class_title(raw_title, sheet_name)
                     
                     cursor.execute('INSERT INTO classes (name) VALUES (?)', (class_title,))
                     class_id = cursor.lastrowid
