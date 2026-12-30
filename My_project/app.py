@@ -96,14 +96,12 @@ def upload():
                 total_classes_imported = 0
                 total_students_imported = 0
                 
-                # Loop through all sheets in the Excel workbook
                 for sheet_name in wb.sheetnames:
                     if sheet_name.lower() == 'worksheet':
                         continue
                         
                     sheet = wb[sheet_name]
                     
-                    # Extract class / subject name from row 5
                     class_title = f"الفوج {sheet_name}"
                     for r in range(1, 7):
                         val = sheet.cell(row=r, column=1).value
@@ -111,12 +109,10 @@ def upload():
                             class_title = str(val).strip()
                             break
                     
-                    # Insert class into DB
                     cursor.execute('INSERT INTO classes (name) VALUES (?)', (class_title,))
                     class_id = cursor.lastrowid
                     total_classes_imported += 1
                     
-                    # Find header row for nom and prenom
                     header_row = 7
                     nom_col = 2
                     prenom_col = 3
@@ -132,22 +128,27 @@ def upload():
                         if nom_col and prenom_col:
                             break
                     
-                    # Import students from this sheet
                     sheet_count = 0
                     for row in sheet.iter_rows(min_row=header_row + 1):
                         if len(row) >= max(nom_col, prenom_col):
                             nom_val = row[nom_col - 1].value
                             prenom_val = row[prenom_col - 1].value
                             
-                            if nom_val and prenom_val and str(nom_val).strip() != '' and str(nom_val).strip() != 'رقم التعريف':
+                            if nom_val and prenom_val:
+                                nom_str = str(nom_val).strip()
+                                prenom_str = str(prenom_val).strip()
+                                
+                                skip_words = ['رقم التعريف', 'matricule', 'اللقب', 'nom', 'الاسم', 'prenom', 'تاريخ الميلاد']
+                                if nom_str.lower() in skip_words or prenom_str.lower() in skip_words or not nom_str:
+                                    continue
+                                    
                                 cursor.execute('''
                                     INSERT INTO students (class_id, nom, prenom, participation, behavior, notebook, homework)
                                     VALUES (?, ?, ?, 5.0, 5.0, 5.0, 5.0)
-                                ''', (class_id, str(nom_val).strip(), str(prenom_val).strip()))
+                                ''', (class_id, nom_str, prenom_str))
                                 sheet_count += 1
                                 total_students_imported += 1
                                 
-                    # If sheet had no students, delete the empty class
                     if sheet_count == 0:
                         cursor.execute('DELETE FROM classes WHERE id = ?', (class_id,))
                         total_classes_imported -= 1
@@ -168,6 +169,66 @@ def upload():
             flash('الرجاء رفع ملف Excel بصيغة .xlsx صالح', 'danger')
             
     return render_template('upload.html')
+
+@app.route('/add_student/<int:class_id>', methods=['POST'])
+def add_student(class_id):
+    nom = request.form.get('nom', '').strip()
+    prenom = request.form.get('prenom', '').strip()
+    if nom and prenom:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT INTO students (class_id, nom, prenom, participation, behavior, notebook, homework)
+            VALUES (?, ?, ?, 5.0, 5.0, 5.0, 5.0)
+        ''', (class_id, nom, prenom))
+        conn.commit()
+        conn.close()
+        flash('تم إضافة التلميذ بنجاح', 'success')
+    else:
+        flash('يرجى إدخال اللقب والاسم', 'danger')
+    return redirect(url_for('index', class_id=class_id))
+
+@app.route('/edit_student/<int:student_id>', methods=['POST'])
+def edit_student(student_id):
+    nom = request.form.get('nom', '').strip()
+    prenom = request.form.get('prenom', '').strip()
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('SELECT class_id FROM students WHERE id = ?', (student_id,))
+    s = cursor.fetchone()
+    if s and nom and prenom:
+        cursor.execute('UPDATE students SET nom = ?, prenom = ? WHERE id = ?', (nom, prenom, student_id))
+        conn.commit()
+        flash('تم تحديث بيانات التلميذ بنجاح', 'success')
+    conn.close()
+    return redirect(url_for('student_detail', student_id=student_id))
+
+@app.route('/delete_student/<int:student_id>', methods=['POST'])
+def delete_student(student_id):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('SELECT class_id FROM students WHERE id = ?', (student_id,))
+    s = cursor.fetchone()
+    class_id = s['class_id'] if s else None
+    
+    cursor.execute('DELETE FROM students WHERE id = ?', (student_id,))
+    conn.commit()
+    conn.close()
+    flash('تم حذف التلميذ بنجاح', 'warning')
+    if class_id:
+        return redirect(url_for('index', class_id=class_id))
+    return redirect(url_for('index'))
+
+@app.route('/delete_class/<int:class_id>', methods=['POST'])
+def delete_class(class_id):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM students WHERE class_id = ?', (class_id,))
+    cursor.execute('DELETE FROM classes WHERE id = ?', (class_id,))
+    conn.commit()
+    conn.close()
+    flash('تم حذف القسم وجميع تلاميذه بنجاح', 'danger')
+    return redirect(url_for('index'))
 
 @app.route('/update_point/<int:student_id>', methods=['POST'])
 def update_point(student_id):
@@ -212,7 +273,6 @@ def update_point(student_id):
 @app.route('/student/<int:student_id>')
 def student_detail(student_id):
     conn = get_db()
-    cursor.between = conn.cursor() # fix typo safety
     cursor = conn.cursor()
     cursor.execute('SELECT s.*, c.name as class_name FROM students s JOIN classes c ON s.class_id = c.id WHERE s.id = ?', (student_id,))
     student = cursor.fetchone()
