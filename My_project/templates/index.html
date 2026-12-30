@@ -17,15 +17,26 @@
                     </select>
                 </div>
                 
-                <!-- Search -->
-                <form method="GET" action="{{ url_for('index') }}" class="d-flex gap-2">
-                    <input type="hidden" name="class_id" value="{{ selected_class_id }}">
-                    <input type="text" name="q" class="form-control" placeholder="ابحث عن تلميذ..." value="{{ search_query }}">
-                    <button type="submit" class="btn btn-outline-primary"><i class="fa-solid fa-search"></i></button>
-                    {% if search_query %}
-                        <a href="{{ url_for('index', class_id=selected_class_id) }}" class="btn btn-outline-secondary"><i class="fa-solid fa-times"></i></a>
+                <!-- Search & Actions -->
+                <div class="d-flex gap-2 flex-wrap">
+                    <form method="GET" action="{{ url_for('index') }}" class="d-flex gap-2">
+                        <input type="hidden" name="class_id" value="{{ selected_class_id }}">
+                        <input type="text" name="q" class="form-control" placeholder="ابحث عن تلميذ..." value="{{ search_query }}">
+                        <button type="submit" class="btn btn-outline-primary"><i class="fa-solid fa-search"></i></button>
+                        {% if search_query %}
+                            <a href="{{ url_for('index', class_id=selected_class_id) }}" class="btn btn-outline-secondary"><i class="fa-solid fa-times"></i></a>
+                        {% endif %}
+                    </form>
+                    
+                    {% if selected_class_id %}
+                        <button type="button" class="btn btn-success text-nowrap" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                            <i class="fa-solid fa-user-plus me-1"></i> إضافة تلميذ
+                        </button>
+                        <form action="{{ url_for('delete_class', class_id=selected_class_id) }}" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا القسم وكل تلاميذه؟');">
+                            <button type="submit" class="btn btn-outline-danger" title="حذف القسم"><i class="fa-solid fa-trash"></i></button>
+                        </form>
                     {% endif %}
-                </form>
+                </div>
             </div>
         </div>
     </div>
@@ -76,9 +87,16 @@
                                     <span id="tot-{{ s.id }}">{{ "%.1f"|format(total) }}</span>
                                 </td>
                                 <td>
-                                    <a href="{{ url_for('student_detail', student_id=s.id) }}" class="btn btn-sm btn-primary px-3">
-                                        <i class="fa-solid fa-pen-to-square me-1"></i> التقييم
-                                    </a>
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a href="{{ url_for('student_detail', student_id=s.id) }}" class="btn btn-sm btn-primary px-2" title="التقييم والتعديل">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <form action="{{ url_for('delete_student', student_id=s.id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا التلميذ؟');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2" title="حذف التلميذ">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -96,4 +114,35 @@
         {% endif %}
     </div>
 </div>
+
+<!-- Add Student Modal -->
+{% if selected_class_id %}
+<div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('add_student', class_id=selected_class_id) }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addStudentModalLabel"><i class="fa-solid fa-user-plus me-1"></i> إضافة تلميذ جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nom" class="form-label">اللقب:</label>
+                        <input type="text" class="form-control" id="nom" name="nom" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="prenom" class="form-label">الاسم:</label>
+                        <input type="text" class="form-control" id="prenom" name="prenom" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إضافة التلميذ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 {% endblock %}
