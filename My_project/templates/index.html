@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <!-- Class Selection -->
+                <div class="d-flex align-items-center gap-2 flex-grow-1">
+                    <label for="classSelect" class="form-label fw-bold mb-0 text-nowrap"><i class="fa-solid fa-users me-1"></i> الفوج:</label>
+                    <select id="classSelect" class="form-select" onchange="location = this.value;">
+                        {% for c in classes %}
+                            <option value="{{ url_for('index', class_id=c.id, q=search_query) }}" {% if c.id == selected_class_id %}selected{% endif %}>
+                                {{ c.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Search -->
+                <form method="GET" action="{{ url_for('index') }}" class="d-flex gap-2">
+                    <input type="hidden" name="class_id" value="{{ selected_class_id }}">
+                    <input type="text" name="q" class="form-control" placeholder="ابحث عن تلميذ..." value="{{ search_query }}">
+                    <button type="submit" class="btn btn-outline-primary"><i class="fa-solid fa-search"></i></button>
+                    {% if search_query %}
+                        <a href="{{ url_for('index', class_id=selected_class_id) }}" class="btn btn-outline-secondary"><i class="fa-solid fa-times"></i></a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-primary"><i class="fa-solid fa-list-check me-2"></i> قائمة التلاميذ وتثمين التقويم (المجموع / 20)</h5>
+        <span class="badge bg-primary fs-6">عدد التلاميذ: {{ students|length }}</span>
+    </div>
+    <div class="card-body p-0">
+        {% if students %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-end pe-4">التلميذ (اللقب والاسم)</th>
+                            <th>المشاركة (5)</th>
+                            <th>السلوك (5)</th>
+                            <th>الكراس (5)</th>
+                            <th>الواجبات (5)</th>
+                            <th class="bg-light fw-bold text-success">المجموع (/20)</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                            {% set total = s.participation + s.behavior + s.notebook + s.homework %}
+                            <tr>
+                                <td class="text-end pe-4 fw-bold">
+                                    <a href="{{ url_for('student_detail', student_id=s.id) }}" class="text-decoration-none text-dark">
+                                        {{ s.nom }} {{ s.prenom }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border fs-6" id="part-{{ s.id }}">{{ "%.1f"|format(s.participation) }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border fs-6" id="beh-{{ s.id }}">{{ "%.1f"|format(s.behavior) }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border fs-6" id="note-{{ s.id }}">{{ "%.1f"|format(s.notebook) }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border fs-6" id="home-{{ s.id }}">{{ "%.1f"|format(s.homework) }}</span>
+                                </td>
+                                <td class="fw-bold fs-5 text-success">
+                                    <span id="tot-{{ s.id }}">{{ "%.1f"|format(total) }}</span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('student_detail', student_id=s.id) }}" class="btn btn-sm btn-primary px-3">
+                                        <i class="fa-solid fa-pen-to-square me-1"></i> التقييم
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fa-solid fa-folder-open fa-3x text-muted mb-3"></i>
+                <p class="text-muted fs-5">لا توجد سجلات تلاميذ لهذا الفوج. قم برفع ملف Excel جديد.</p>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary mt-2">
+                    <i class="fa-solid fa-file-excel me-1"></i> رفع ملف Excel
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

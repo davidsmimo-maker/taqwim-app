@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <a href="{{ url_for('index', class_id=student.class_id) }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-arrow-right me-1"></i> العودة لقائمة الفوج
+            </a>
+        </div>
+
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <div>
+                    <h3 class="fw-bold text-primary mb-1">{{ student.nom }} {{ student.prenom }}</h3>
+                    <p class="text-muted mb-0"><i class="fa-solid fa-school me-1"></i> الفوج: {{ student.class_name }}</p>
+                </div>
+                <div class="text-center bg-light p-3 rounded border">
+                    <small class="text-muted d-block">المجموع الكلي</small>
+                    <span class="fs-3 fw-bold text-success" id="total-val">{{ "%.1f"|format(total) }}</span><span class="fs-5 text-muted">/20</span>
+                </div>
+            </div>
+
+            <!-- Criteria Cards -->
+            <div class="row g-4">
+                <!-- 1. Participation -->
+                <div class="col-md-6">
+                    <div class="card border p-3 h-100 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-comments me-2 text-primary"></i> المشاركة</h5>
+                            <span class="badge bg-primary fs-5" id="val-participation">{{ "%.1f"|format(student.participation) }}</span><small class="text-muted">/5</small>
+                        </div>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button class="btn btn-outline-danger btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'participation', -0.5)">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="updatePoint({{ student.id }}, 'participation', -1)">-1</button>
+                            <button class="btn btn-outline-success btn-sm" onclick="updatePoint({{ student.id }}, 'participation', 1)">+1</button>
+                            <button class="btn btn-outline-success btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'participation', 0.5)">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Behavior -->
+                <div class="col-md-6">
+                    <div class="card border p-3 h-100 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-face-smile me-2 text-primary"></i> السلوك</h5>
+                            <span class="badge bg-primary fs-5" id="val-behavior">{{ "%.1f"|format(student.behavior) }}</span><small class="text-muted">/5</small>
+                        </div>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button class="btn btn-outline-danger btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'behavior', -0.5)">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="updatePoint({{ student.id }}, 'behavior', -1)">-1</button>
+                            <button class="btn btn-outline-success btn-sm" onclick="updatePoint({{ student.id }}, 'behavior', 1)">+1</button>
+                            <button class="btn btn-outline-success btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'behavior', 0.5)">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Notebook -->
+                <div class="col-md-6">
+                    <div class="card border p-3 h-100 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-book me-2 text-primary"></i> الكراس</h5>
+                            <span class="badge bg-primary fs-5" id="val-notebook">{{ "%.1f"|format(student.notebook) }}</span><small class="text-muted">/5</small>
+                        </div>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button class="btn btn-outline-danger btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'notebook', -0.5)">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="updatePoint({{ student.id }}, 'notebook', -1)">-1</button>
+                            <button class="btn btn-outline-success btn-sm" onclick="updatePoint({{ student.id }}, 'notebook', 1)">+1</button>
+                            <button class="btn btn-outline-success btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'notebook', 0.5)">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Homework -->
+                <div class="col-md-6">
+                    <div class="card border p-3 h-100 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-house-laptop me-2 text-primary"></i> الواجبات</h5>
+                            <span class="badge bg-primary fs-5" id="val-homework">{{ "%.1f"|format(student.homework) }}</span><small class="text-muted">/5</small>
+                        </div>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button class="btn btn-outline-danger btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'homework', -0.5)">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="updatePoint({{ student.id }}, 'homework', -1)">-1</button>
+                            <button class="btn btn-outline-success btn-sm" onclick="updatePoint({{ student.id }}, 'homework', 1)">+1</button>
+                            <button class="btn btn-outline-success btn-action rounded-circle" onclick="updatePoint({{ student.id }}, 'homework', 0.5)">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updatePoint(studentId, field, delta) {
+    const formData = new FormData();
+    formData.append('field', field);
+    formData.append('delta', delta);
+    formData.append('mode', 'delta');
+
+    fetch(`/update_point/${studentId}`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.status === 'success') {
+            document.getElementById(`val-${field}`).innerText = data.new_val.toFixed(1);
+            document.getElementById('total-val').innerText = data.total.toFixed(1);
+        } else {
+            alert('حدث خطأ أثناء التحديث');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+</script>
+{% endblock %}

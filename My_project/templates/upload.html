@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3 class="fw-bold text-primary mb-3 text-center"><i class="fa-solid fa-file-excel me-2"></i> استيراد قائمة التلاميذ</h3>
+            <p class="text-muted text-center mb-4">قم بבחير ملف Excel (.xlsx) الخاص بالفوج وسيقوم البرنامج باستخراج أسماء وألقاب التلاميذ تلقائياً.</p>
+            
+            <form method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="file" class="form-label fw-bold">اختر ملف Excel:</label>
+                    <input class="form-control" type="file" id="file" name="file" accept=".xlsx" required>
+                </div>
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-upload me-1"></i> رفع واستيراد التلاميذ
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
