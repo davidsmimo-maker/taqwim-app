@@ -7,7 +7,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <!-- Class Selection -->
                 <div class="d-flex align-items-center gap-2 flex-grow-1">
-                    <label for="classSelect" class="form-label fw-bold mb-0 text-nowrap"><i class="fa-solid fa-users me-1"></i> الفوج:</label>
+                    <label for="classSelect" class="form-label fw-bold mb-0 text-nowrap"><i class="fa-solid fa-users me-1"></i> {{ t.class_label }}</label>
                     <select id="classSelect" class="form-select" onchange="location = this.value;">
                         {% for c in classes %}
                             <option value="{{ url_for('index', class_id=c.id, q=search_query) }}" {% if c.id == selected_class_id %}selected{% endif %}>
@@ -21,19 +21,32 @@
                 <div class="d-flex gap-2 flex-wrap">
                     <form method="GET" action="{{ url_for('index') }}" class="d-flex gap-2">
                         <input type="hidden" name="class_id" value="{{ selected_class_id }}">
-                        <input type="text" name="q" class="form-control" placeholder="ابحث عن تلميذ..." value="{{ search_query }}">
+                        <input type="text" name="q" class="form-control" placeholder="{{ t.search_placeholder }}" value="{{ search_query }}">
                         <button type="submit" class="btn btn-outline-primary"><i class="fa-solid fa-search"></i></button>
                         {% if search_query %}
                             <a href="{{ url_for('index', class_id=selected_class_id) }}" class="btn btn-outline-secondary"><i class="fa-solid fa-times"></i></a>
                         {% endif %}
                     </form>
                     
+                    <button type="button" class="btn btn-success text-nowrap" data-bs-toggle="modal" data-bs-target="#addClassModal">
+                        <i class="fa-solid fa-folder-plus me-1"></i> إضافة فوج
+                    </button>
+
                     {% if selected_class_id %}
-                        <button type="button" class="btn btn-success text-nowrap" data-bs-toggle="modal" data-bs-target="#addStudentModal">
-                            <i class="fa-solid fa-user-plus me-1"></i> إضافة تلميذ
+                        <button type="button" class="btn btn-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                            <i class="fa-solid fa-user-plus me-1"></i> {{ t.add_student }}
                         </button>
-                        <form action="{{ url_for('delete_class', class_id=selected_class_id) }}" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا القسم وكل تلاميذه؟');">
-                            <button type="submit" class="btn btn-outline-danger" title="حذف القسم"><i class="fa-solid fa-trash"></i></button>
+                        
+                        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editClassModal" title="إعادة تسمية الفوج">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+
+                        <a href="{{ url_for('report', class_id=selected_class_id) }}" class="btn btn-outline-success" title="{{ t.report }}">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </a>
+
+                        <form action="{{ url_for('delete_class', class_id=selected_class_id) }}" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا الفوج وكل تلاميذه؟');">
+                            <button type="submit" class="btn btn-outline-danger" title="حذف الفوج"><i class="fa-solid fa-trash"></i></button>
                         </form>
                     {% endif %}
                 </div>
@@ -44,8 +57,8 @@
 
 <div class="card">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="mb-0 fw-bold text-primary"><i class="fa-solid fa-list-check me-2"></i> قائمة التلاميذ وتثمين التقويم (المجموع / 20)</h5>
-        <span class="badge bg-primary fs-6">عدد التلاميذ: {{ students|length }}</span>
+        <h5 class="mb-0 fw-bold text-primary"><i class="fa-solid fa-list-check me-2"></i> {{ t.students_list }} {% if selected_class %}: {{ selected_class.name }}{% endif %}</h5>
+        <span class="badge bg-primary fs-6">{{ t.total_students }} {{ students|length }}</span>
     </div>
     <div class="card-body p-0">
         {% if students %}
@@ -54,12 +67,12 @@
                     <thead class="table-light">
                         <tr>
                             <th class="text-end pe-4">التلميذ (اللقب والاسم)</th>
-                            <th>المشاركة (5)</th>
-                            <th>السلوك (5)</th>
-                            <th>الكراس (5)</th>
-                            <th>الواجبات (5)</th>
-                            <th class="bg-light fw-bold text-success">المجموع (/20)</th>
-                            <th>إجراءات</th>
+                            <th>{{ t.participation }} (5)</th>
+                            <th>{{ t.behavior }} (5)</th>
+                            <th>{{ t.notebook }} (5)</th>
+                            <th>{{ t.homework }} (5)</th>
+                            <th class="bg-light fw-bold text-success">{{ t.total }} (/20)</th>
+                            <th>{{ t.actions }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -88,11 +101,11 @@
                                 </td>
                                 <td>
                                     <div class="d-flex justify-content-center gap-1">
-                                        <a href="{{ url_for('student_detail', student_id=s.id) }}" class="btn btn-sm btn-primary px-2" title="التقييم والتعديل">
+                                        <a href="{{ url_for('student_detail', student_id=s.id) }}" class="btn btn-sm btn-primary px-2" title="{{ t.evaluation }}">
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </a>
                                         <form action="{{ url_for('delete_student', student_id=s.id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا التلميذ؟');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2" title="حذف التلميذ">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2" title="{{ t.delete }}">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
                                         </form>
@@ -106,14 +119,64 @@
         {% else %}
             <div class="text-center py-5">
                 <i class="fa-solid fa-folder-open fa-3x text-muted mb-3"></i>
-                <p class="text-muted fs-5">لا توجد سجلات تلاميذ لهذا الفوج. قم برفع ملف Excel جديد.</p>
+                <p class="text-muted fs-5">لا توجد سجلات تلاميذ لهذا الفوج. قم برفع ملف Excel جديد أو أضف تلميذاً يدوياً.</p>
                 <a href="{{ url_for('upload') }}" class="btn btn-primary mt-2">
-                    <i class="fa-solid fa-file-excel me-1"></i> رفع ملف Excel
+                    <i class="fa-solid fa-file-excel me-1"></i> {{ t.import_excel }}
                 </a>
             </div>
         {% endif %}
     </div>
 </div>
+
+<!-- Add Class Modal -->
+<div class="modal fade" id="addClassModal" tabindex="-1" aria-labelledby="addClassModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('add_class') }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addClassModalLabel"><i class="fa-solid fa-folder-plus me-1"></i> إضافة فوج جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="className" class="form-label">اسم الفوج / القسم:</label>
+                        <input type="text" class="form-control" id="className" name="name" required placeholder="مثال: ثالثة ثانوي رياضيات 1">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إضافة الفوج</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Class Modal -->
+{% if selected_class %}
+<div class="modal fade" id="editClassModal" tabindex="-1" aria-labelledby="editClassModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('edit_class', class_id=selected_class.id) }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editClassModalLabel"><i class="fa-solid fa-pen me-1"></i> إعادة تسمية الفوج</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="editClassName" class="form-label">اسم الفوج الجديد:</label>
+                        <input type="text" class="form-control" id="editClassName" name="name" value="{{ selected_class.name }}" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ التعديل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
 
 <!-- Add Student Modal -->
 {% if selected_class_id %}
@@ -122,7 +185,7 @@
         <div class="modal-content">
             <form action="{{ url_for('add_student', class_id=selected_class_id) }}" method="POST">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addStudentModalLabel"><i class="fa-solid fa-user-plus me-1"></i> إضافة تلميذ جديد</h5>
+                    <h5 class="modal-title" id="addStudentModalLabel"><i class="fa-solid fa-user-plus me-1"></i> {{ t.add_student }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
