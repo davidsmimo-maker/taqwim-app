@@ -44,20 +44,19 @@ def clean_class_title(raw_title, sheet_name):
     if not raw_title:
         return f"الفوج {sheet_name}"
     
-    fوج_match = re.search(r'الفوج التربوي\s*[:\-]\s*([^مادة]+)', raw_title)
+    fawj_match = re.search(r'الفوج التربوي\s*[:\-]\s*([^مادة]+)', raw_title)
     mada_match = re.search(r'مادة\s*[:\-]\s*(.*)', raw_title)
     
-    fوج = fوج_match.group(1).strip() if fوج_match else ""
+    fawj = fawj_match.group(1).strip() if fawj_match else ""
     mada = mada_match.group(1).strip() if mada_match else ""
     
-    # Clean extra whitespace
-    fوج = re.sub(r'\s+', ' ', فوج)
+    fawj = re.sub(r'\s+', ' ', fawj)
     mada = re.sub(r'\s+', ' ', mada)
     
-    if فوج and mada:
-        return f"{fوج} ({mada})"
-    elif فوج:
-        return فوج
+    if fawj and mada:
+        return f"{fawj} ({mada})"
+    elif fawj:
+        return fawj
     elif mada:
         return f"مادة {mada}"
         
